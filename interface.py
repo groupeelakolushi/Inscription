@@ -133,9 +133,37 @@ class ApplicationContacts(tk.Tk):
         # Identifiant du contact actuellement sélectionné dans le tableau.
         self._id_selection: Optional[int] = None
 
+        # Logo de l'application (image PNG embarquée) : icône de fenêtre + en-tête.
+        self._image_logo = self._charger_logo(48)
+        if self._image_logo is not None:
+            try:
+                self.iconphoto(True, self._image_logo)
+            except tk.TclError:
+                pass  # icône non supportée par le système : on continue
+
         self._configurer_styles()
         self._construire_interface()
         self._rafraichir()
+
+    def _charger_logo(self, taille: int) -> Optional["tk.PhotoImage"]:
+        """Charge et redimensionne le logo de l'application.
+
+        Renvoie None si le logo ou le module Pillow est indisponible :
+        l'application reste utilisable sans le logo.
+        """
+        if not os.path.isfile(database.LOGO_PATH):
+            return None
+        try:
+            from PIL import Image, ImageTk  # Pillow (redimensionnement propre)
+            image = Image.open(database.LOGO_PATH).convert("RGBA")
+            image.thumbnail((taille, taille))
+            return ImageTk.PhotoImage(image, master=self)
+        except Exception:
+            # Repli : Tkinter peut afficher un PNG sans redimensionnement.
+            try:
+                return tk.PhotoImage(file=database.LOGO_PATH, master=self)
+            except Exception:
+                return None
 
     def _configurer_styles(self) -> None:
         """Applique un thème ttk moderne et des styles personnalisés."""
@@ -173,9 +201,12 @@ class ApplicationContacts(tk.Tk):
         entete = tk.Frame(self, bg=COULEUR_PRIMAIRE, height=64)
         entete.pack(fill="x")
         entete.pack_propagate(False)
+        if self._image_logo is not None:
+            tk.Label(entete, image=self._image_logo, bg=COULEUR_PRIMAIRE).pack(
+                side="left", padx=(24, 12), pady=8)
         tk.Label(entete, text="Gestion des contacts", bg=COULEUR_PRIMAIRE,
                  fg="white", font=("Segoe UI", 16, "bold")).pack(
-            side="left", padx=24, pady=16)
+            side="left", padx=(24 if self._image_logo is None else 0, 4), pady=16)
         tk.Label(entete, text="Gérez, recherchez et exportez vos contacts",
                  bg=COULEUR_PRIMAIRE, fg="#cfe0f0",
                  font=("Segoe UI", 10)).pack(side="left", padx=4)

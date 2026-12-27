@@ -15,11 +15,14 @@ def main() -> None:
     try:
         database.initialiser()
     except Exception as erreur:  # noqa: BLE001 - message clair à l'utilisateur
-        # Affiche un message même si l'interface n'est pas encore prête.
+        # Affiche un message détaillé (chemin de la base) même si l'interface
+        # n'est pas encore prête.
         from tkinter import messagebox
         messagebox.showerror(
             "Erreur de base de données",
-            f"Impossible d'initialiser la base de données :\n{erreur}",
+            "Impossible d'initialiser la base de données.\n\n"
+            f"Fichier : {database.DB_PATH}\n"
+            f"Détail : {erreur}",
         )
         sys.exit(1)
 

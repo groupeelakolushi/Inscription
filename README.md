@@ -26,8 +26,9 @@ locale dans un fichier `.db` et un export Excel (`.xlsx`).
 | `database.py` | Couche SQLite : schéma, accès paramétré (CRUD + recherche + comptage), données d'exemple. |
 | `interface.py` | Interface graphique Tkinter/ttk (tableau, recherche, actions, formulaire modal). |
 | `export_excel.py` | Export des contacts vers un fichier `.xlsx` (openpyxl, mis en forme). |
-| `requirements.txt` | Dépendances (openpyxl). |
-| `contacts.db` | Base SQLite créée automatiquement au premier lancement (à côté du programme). |
+| `requirements.txt` | Dépendances (openpyxl, Pillow). |
+| `logo/logo_cndci.png` | Logo de l'application (icône de fenêtre + en-tête). |
+| `contacts.db` | Base SQLite créée automatiquement au premier lancement (voir « Emplacement de la base »). |
 
 ### Données
 
@@ -67,8 +68,13 @@ Fabrication de l'application Windows (.exe) et de l'installateur : via l'atelier
   toujours paramétrées pour éviter les injections SQL.
 - **openpyxl** : bibliothèque standard pour générer de vrais fichiers `.xlsx`
   (contrairement à un CSV, ouvre avec Excel sans problème d'encodage).
-- **Emplacement de la base** : dossier de l'exécutable (en `.exe`) ou du script
-  (en Python), avec repli sur le dossier courant si `__file__` est absent.
+- **Emplacement de la base** :
+  - en `.exe` Windows : `%APPDATA%\GestionnaireContacts\contacts.db` (dossier
+    inscriptible ; le dossier d'installation Program Files ne l'est pas) ;
+  - en Python : à côté du script source ;
+  - repli sur le dossier courant si `__file__` est absent.
+- **Logo** : chargé depuis `logo/logo_cndci.png` (embarqué dans l'`.exe` via
+  `sys._MEIPASS`), redimensionné avec Pillow, icône de fenêtre + en-tête.
 - **Export** : exporte les contacts actuellement filtrés/affichés.
 
 ## Historique
@@ -77,6 +83,11 @@ Fabrication de l'application Windows (.exe) et de l'installateur : via l'atelier
   moderne, SQLite, export Excel. Réalisé : `database.py`, `interface.py`,
   `export_excel.py`, `main.py`, `requirements.txt`, `README.md`. Vérifié en
   mode Python headless (base + export OK).
+- 27/12/2026 — Correction : l'installateur échouait (erreur d'initialisation de
+  la base) car la base était créée à côté de l'exécutable dans Program Files
+  (non inscriptible). Base déplacée vers `%APPDATA%\GestionnaireContacts`. Ajout
+  du logo (`logo/logo_cndci.png`) dans l'interface et comme icône. Pillow ajouté
+  aux dépendances. Fabrication Windows relancée.
 
 ## Reprendre la main
 
@@ -86,5 +97,7 @@ Fabrication de l'application Windows (.exe) et de l'installateur : via l'atelier
   (testés via un script headless ; l'interface Tkinter ne peut pas être
   affichée dans l'atelier navigateur mais s'exécute sous Windows).
 - Piège connu : `tkinter` n'existe pas dans l'atelier Pyodide (navigateur) ;
-  lancer le projet sur un poste Windows avec Python 3 + `openpyxl`.
-- Reste à faire : générer l'exécutable Windows via la fabrication.
+  lancer le projet sur un poste Windows avec Python 3 + `openpyxl` + `Pillow`.
+- Piège corrigé : ne jamais écrire la base dans le dossier d'installation ;
+  utiliser un dossier utilisateur inscriptible (fait via `%APPDATA%`).
+- Reste à faire : retélécharger et réinstaller le nouvel installateur.
